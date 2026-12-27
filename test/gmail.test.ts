@@ -107,7 +107,7 @@ describe('POST /v1/gmail: delivery', () => {
     expect(sent!.push.pushType).toBe('alert');
     expect(sent!.push.priority).toBe(10);
     expect(sent!.push.payload).toBe(
-      '{"aps":{"alert":{"title":"Nimbra","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"g","a":"hint-gm","h":"4242"}}',
+      '{"aps":{"alert":{"title":"HiTechCloud Mail","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"g","a":"hint-gm","h":"4242"}}',
     );
   });
 

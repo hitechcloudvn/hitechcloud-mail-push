@@ -4,7 +4,7 @@ import { ConfigError, loadConfig } from '../src/config.js';
 const BASE = {
   APNS_KEY_ID: 'KEYID12345',
   APNS_TEAM_ID: 'TEAMID1234',
-  APNS_TOPIC: 'com.riangle.nimbra',
+  APNS_TOPIC: 'vn.hitechcloud.mail',
   APNS_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',
   ADDRESS_HMAC_KEY: 'x'.repeat(48),
   GOOGLE_CLIENT_IDS: 'a.apps.googleusercontent.com, b.apps.googleusercontent.com',

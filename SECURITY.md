@@ -1,6 +1,6 @@
 # Security policy
 
-Nimbra push is the relay that wakes Nimbra's iOS app when new mail arrives. It never sees mail, but it does hold
+HiTechCloud Mail push is the relay that wakes HiTechCloud Mail's iOS app when new mail arrives. It never sees mail, but it does hold
 device ids, push tokens and hashed addresses, and it decides which iPhone hears about which mailbox. We take security
 reports seriously. Thanks for helping keep it safe.
 
@@ -8,14 +8,14 @@ reports seriously. Thanks for helping keep it safe.
 
 | Version | Fixes |
 | --- | --- |
-| `main` (what runs at `push.nimbra.me`) | ✅ |
+| `main` (what runs at `push-mail.hitechcloud.vn`) | ✅ |
 | Anything older | ❌ |
 
 ## Reporting a vulnerability
 
 **Please don't open a public issue, discussion or pull request for a security problem.**
 
-Report it privately through GitHub: [Report a vulnerability](https://github.com/nimbra-mail/push/security/advisories/new)
+Report it privately through GitHub: [Report a vulnerability](https://github.com/hitechcloudvn/hitechcloud-mail-push/security/advisories/new)
 (the repository's **Security** tab › **Report a vulnerability**). The report stays private between you, the
 maintainers and anyone we invite to help fix it.
 
@@ -26,7 +26,7 @@ Please include:
 - the commit you tested against;
 - anything you've already found about the cause.
 
-Please test only against a relay you run yourself (see the README), never against `push.nimbra.me` or other people's
+Please test only against a relay you run yourself (see the README), never against `push-mail.hitechcloud.vn` or other people's
 devices or accounts.
 
 ## What to expect

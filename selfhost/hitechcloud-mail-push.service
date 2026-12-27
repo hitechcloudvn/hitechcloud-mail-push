@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# A sample systemd unit for the relay without Docker (Node 24, after `pnpm install --prod`
+# and `pnpm build` in /opt/hitechcloud-mail-push). The environment file holds the variables
+# in .env.example; keep it 0600.
+[Unit]
+Description=HiTechCloud Mail push relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hitechcloud-mail-push
+WorkingDirectory=/opt/hitechcloud-mail-push
+EnvironmentFile=/etc/hitechcloud-mail-push.env
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=8080
+ExecStart=/usr/bin/node dist/selfhost/server.js
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

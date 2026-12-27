@@ -43,9 +43,9 @@ export interface Credentials {
   secretHash: string;
 }
 
-/** Reads `X-Nimbra-Device` and the bearer device secret; malformed means 401. */
+/** Reads `X-HiTechCloud-Mail-Device` and the bearer device secret; malformed means 401. */
 export function credentials(request: Request): Credentials {
-  const deviceId = v.deviceId(request.headers.get('x-nimbra-device'));
+  const deviceId = v.deviceId(request.headers.get('x-hitechcloud-mail-device'));
   const secret = v.deviceSecret(bearer(request));
   if (!deviceId || !secret) throw new HttpError(401);
   return { deviceId, secretHash: sha256Hex(secret) };

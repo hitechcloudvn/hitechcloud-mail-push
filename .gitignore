@@ -14,3 +14,4 @@ tasks/
 
 # Local notes, kept outside the repo
 CLAUDE.md
+dist/

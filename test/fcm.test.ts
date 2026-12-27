@@ -203,12 +203,12 @@ describe('pushes to Android', () => {
 describe('HttpFcmSender', () => {
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
-  const CLIENT = 'firebase-adminsdk-x@nimbra-test.iam.gserviceaccount.com';
+  const CLIENT = 'firebase-adminsdk-x@hitechcloudmail-test.iam.gserviceaccount.com';
 
   function setup() {
     const clock = { now: Date.UTC(2026, 11, 1, 12) };
     const fetcher = vi.fn<typeof fetch>();
-    const sender = new HttpFcmSender('nimbra-test', new GoogleAccessToken(CLIENT, pem, fetcher, () => clock.now), fetcher);
+    const sender = new HttpFcmSender('hitechcloud-mail-test', new GoogleAccessToken(CLIENT, pem, fetcher, () => clock.now), fetcher);
     return { clock, fetcher, sender };
   }
   const tokenReply = (token = 'ya29.access') => jsonResponse(200, { access_token: token, expires_in: 3599, token_type: 'Bearer' });
@@ -216,7 +216,7 @@ describe('HttpFcmSender', () => {
 
   it('signs a service account assertion, then sends a data-only high priority message', async () => {
     const { fetcher, sender } = setup();
-    fetcher.mockResolvedValueOnce(tokenReply()).mockResolvedValueOnce(jsonResponse(200, { name: 'projects/nimbra-test/messages/1' }));
+    fetcher.mockResolvedValueOnce(tokenReply()).mockResolvedValueOnce(jsonResponse(200, { name: 'projects/hitechcloud-mail-test/messages/1' }));
     expect(await sender.send('device-token', message)).toEqual({ status: 200 });
 
     const [tokenUrl, tokenInit] = fetcher.mock.calls[0]!;
@@ -228,7 +228,7 @@ describe('HttpFcmSender', () => {
     expect(decodeJwt(assertion)).toMatchObject({ iss: CLIENT, aud: GOOGLE_TOKEN_URL, scope: FCM_SCOPE });
 
     const [url, init] = fetcher.mock.calls[1]!;
-    expect(url).toBe('https://fcm.googleapis.com/v1/projects/nimbra-test/messages:send');
+    expect(url).toBe('https://fcm.googleapis.com/v1/projects/hitechcloud-mail-test/messages:send');
     expect((init!.headers as Record<string, string>).Authorization).toBe('Bearer ya29.access');
     expect(JSON.parse(String(init!.body))).toEqual({
       message: { token: 'device-token', data: { v: '1', p: 'g', a: 'h1', h: '7' }, android: { priority: 'HIGH', ttl: '3600s' } },
@@ -284,7 +284,7 @@ describe('FCM config', () => {
   const BASE_ENV = {
     APNS_KEY_ID: 'KEYID12345',
     APNS_TEAM_ID: 'TEAMID1234',
-    APNS_TOPIC: 'com.riangle.nimbra',
+    APNS_TOPIC: 'vn.hitechcloud.mail',
     APNS_PRIVATE_KEY: 'pem',
     ADDRESS_HMAC_KEY: 'x'.repeat(48),
     GOOGLE_CLIENT_IDS: 'a.apps.googleusercontent.com',
@@ -295,8 +295,8 @@ describe('FCM config', () => {
     KV_REST_API_TOKEN: 'kv-token',
   };
   const FCM = {
-    FCM_PROJECT_ID: 'nimbra-mail',
-    FCM_CLIENT_EMAIL: 'Nimbra-Push-Fcm@nimbra-mail.iam.gserviceaccount.com',
+    FCM_PROJECT_ID: 'hitechcloudvn',
+    FCM_CLIENT_EMAIL: 'HiTechCloud-Mail-Push-Fcm@hitechcloudmail-mail.iam.gserviceaccount.com',
     FCM_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----',
   };
 
@@ -306,15 +306,15 @@ describe('FCM config', () => {
 
   it('reads all three', () => {
     expect(loadConfig({ ...BASE_ENV, ...FCM }).fcm).toEqual({
-      projectId: 'nimbra-mail',
-      clientEmail: 'nimbra-push-fcm@nimbra-mail.iam.gserviceaccount.com',
+      projectId: 'hitechcloudvn',
+      clientEmail: 'hitechcloud-mail-push-fcm@hitechcloudmail-mail.iam.gserviceaccount.com',
       privateKey: '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----',
     });
   });
 
   it.each([
-    ['only some', { FCM_PROJECT_ID: 'nimbra-mail' }],
-    ['a bad project id', { ...FCM, FCM_PROJECT_ID: 'Nimbra Mail' }],
+    ['only some', { FCM_PROJECT_ID: 'hitechcloudvn' }],
+    ['a bad project id', { ...FCM, FCM_PROJECT_ID: 'HiTechCloud Mail Mail' }],
     ['a user address as the account', { ...FCM, FCM_CLIENT_EMAIL: 'someone@gmail.com' }],
   ])('refuses %s', (_name, vars) => {
     expect(() => loadConfig({ ...BASE_ENV, ...vars })).toThrow(ConfigError);

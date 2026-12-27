@@ -38,7 +38,7 @@ describe('Http2ApnsSender', () => {
   });
 
   it('sends the contract headers and body, reusing one session and one JWT', async () => {
-    const sender = new Http2ApnsSender('com.riangle.nimbra', new ProviderToken('KEY', 'TEAM', pem), { production: base, sandbox: base });
+    const sender = new Http2ApnsSender('vn.hitechcloud.mail', new ProviderToken('KEY', 'TEAM', pem), { production: base, sandbox: base });
     const token = 'ab'.repeat(32);
     expect(await sender.send({ token, env: 'sandbox' }, graphMessagePush('h', 'm'))).toEqual({ status: 200 });
     expect(await sender.send({ token, env: 'sandbox' }, gmailPush('background', 'h', '1'))).toEqual({ status: 200 });
@@ -46,7 +46,7 @@ describe('Http2ApnsSender', () => {
     const [alert, background] = seen;
     expect(alert!.headers[':method']).toBe('POST');
     expect(alert!.headers[':path']).toBe(`/3/device/${token}`);
-    expect(alert!.headers['apns-topic']).toBe('com.riangle.nimbra');
+    expect(alert!.headers['apns-topic']).toBe('vn.hitechcloud.mail');
     expect(alert!.headers['apns-push-type']).toBe('alert');
     expect(alert!.headers['apns-priority']).toBe('10');
     expect(String(alert!.headers.authorization)).toMatch(/^bearer [\w-]+\.[\w-]+\.[\w-]+$/);
@@ -59,7 +59,7 @@ describe('Http2ApnsSender', () => {
   });
 
   it("returns Apple's status and reason", async () => {
-    const sender = new Http2ApnsSender('com.riangle.nimbra', new ProviderToken('KEY', 'TEAM', pem), { production: base, sandbox: base });
+    const sender = new Http2ApnsSender('vn.hitechcloud.mail', new ProviderToken('KEY', 'TEAM', pem), { production: base, sandbox: base });
     replies.push({ status: 410, body: '{"reason":"Unregistered","timestamp":1}' });
     expect(await sender.send({ token: 'cd'.repeat(32), env: 'production' }, gmailPush('alert', 'h', '2'))).toEqual({
       status: 410,

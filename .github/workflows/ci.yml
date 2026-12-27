@@ -29,3 +29,5 @@ jobs:
         run: pnpm typecheck
       - name: Test
         run: pnpm test
+      - name: Build the self-hosted server
+        run: pnpm build

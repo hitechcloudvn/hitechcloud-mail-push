@@ -1,0 +1,39 @@
+name: Release
+
+# A tag like v0.1.0-hitechcloud.1 publishes a GitHub Release with the built self-hosted server.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Package
+        run: |
+          name="hitechcloud-mail-push-${GITHUB_REF_NAME#v}"
+          mkdir -p "out/$name"
+          cp -R dist package.json pnpm-lock.yaml pnpm-workspace.yaml .env.example LICENSE NOTICE CHANGES-HITECHCLOUD.md README.md selfhost "out/$name/"
+          tar -C out -czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" hitechcloud-mail-push-*.tar.gz* \
+            --title "HiTechCloud Mail push $GITHUB_REF_NAME" \
+            --notes "Push relay for HiTechCloud Mail, a modified version of nimbra-mail/push (AGPL-3.0-or-later). Built server for self-hosting (Node 24): \`pnpm install --prod && node dist/selfhost/server.js\`; see README.md and CHANGES-HITECHCLOUD.md. Not deployed yet." \
+            --prerelease

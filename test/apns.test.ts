@@ -13,7 +13,7 @@ describe('APNs payloads (contract v1)', () => {
     expect(graphMessagePush('h1', 'AAMk=')).toEqual({
       pushType: 'alert',
       priority: 10,
-      payload: '{"aps":{"alert":{"title":"Nimbra","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"m","a":"h1","m":"AAMk="}}',
+      payload: '{"aps":{"alert":{"title":"HiTechCloud Mail","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"m","a":"h1","m":"AAMk="}}',
     });
   });
 
@@ -29,7 +29,7 @@ describe('APNs payloads (contract v1)', () => {
     expect(gmailPush('alert', 'h1', '123')).toEqual({
       pushType: 'alert',
       priority: 10,
-      payload: '{"aps":{"alert":{"title":"Nimbra","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"g","a":"h1","h":"123"}}',
+      payload: '{"aps":{"alert":{"title":"HiTechCloud Mail","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"g","a":"h1","h":"123"}}',
     });
   });
 

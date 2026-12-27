@@ -1,6 +1,6 @@
-# nimbra-push changelog
+# hitechcloud-mail-push changelog
 
-Changes to Nimbra's push relay (push.nimbra.me). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the API is versioned in its path (`/v1`): a change that breaks the app's client gets a new version.
+Changes to HiTechCloud Mail's push relay (push-mail.hitechcloud.vn). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the API is versioned in its path (`/v1`): a change that breaks the app's client gets a new version.
 
 ## [Unreleased]
 

@@ -47,7 +47,7 @@ describe('POST /v1/graph', () => {
     expect(sent!.push.pushType).toBe('alert');
     expect(sent!.push.priority).toBe(10);
     expect(sent!.push.payload).toBe(
-      '{"aps":{"alert":{"title":"Nimbra","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"m","a":"hint-gr","m":"AAMkAGI2THVSAAA="}}',
+      '{"aps":{"alert":{"title":"HiTechCloud Mail","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"m","a":"hint-gr","m":"AAMkAGI2THVSAAA="}}',
     );
   });
 

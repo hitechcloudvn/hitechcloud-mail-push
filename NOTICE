@@ -1,0 +1,26 @@
+HiTechCloud Mail — Push relay (hitechcloud-mail-push)
+Copyright (c) 2026 Pho Tue Software Solutions JSC (HiTechCloud), for the modifications.
+
+This program is a MODIFIED VERSION of Nimbra push (the push relay):
+
+  Original work:   https://github.com/nimbra-mail/push
+  Based on commit: dbb37b7d335ce81f1f8cef15d51b478132d1e933 (2026-12-23)
+  Original authors: Luan Gjokaj and the Nimbra contributors
+                    (see the git history of this repository, which is kept in full)
+
+The original work is free software, licensed under the GNU Affero General Public License v3.0 or later
+(see LICENSE). This modified version is distributed under the same
+license; the changes made by HiTechCloud are also licensed under it.
+
+Modified on 2026-12-27 and later by HiTechCloud (https://hitechcloud.vn):
+rebranded as "HiTechCloud Mail" (names, icons, identifiers, URLs). The changes are
+listed in CHANGES-HITECHCLOUD.md, and are made reproducibly by tools/rebrand/.
+
+This modified version is not made, endorsed or supported by the Nimbra authors.
+"Nimbra" is the name of the original project. The HiTechCloud name and logo are
+trademarks of Pho Tue Software Solutions JSC; the license covers the code and grants
+no right to use these trademarks.
+
+AGPL section 13: anyone who runs this relay, modified or not, as a network service must
+offer its Corresponding Source to its users. The source of the HiTechCloud Mail relay
+is https://github.com/hitechcloudvn/hitechcloud-mail-push (public).

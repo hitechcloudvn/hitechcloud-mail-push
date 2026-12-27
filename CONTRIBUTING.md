@@ -1,6 +1,6 @@
-# Contributing to Nimbra push
+# Contributing to HiTechCloud Mail push
 
-Nimbra push wakes the iOS app when new mail arrives. It is small on purpose, and its privacy promise is the point
+HiTechCloud Mail push wakes the iOS app when new mail arrives. It is small on purpose, and its privacy promise is the point
 of it: it never sees mail and never keeps a sign-in. Bug fixes are welcome; for anything bigger, open a discussion
 first and wait for a yes.
 
@@ -19,7 +19,7 @@ pnpm test        # offline: in-memory store, fake APNs, local keys, stubbed fetc
 - **Nothing more is kept.** No mail, no OAuth token, no address in the clear. A new field in Redis needs a reason
   and a TTL.
 - **Nothing sensitive is logged.** Log only through `src/log.ts`, with its fixed fields.
-- **The contract holds.** The app's client in [core](https://github.com/nimbra-mail/core) depends on the API in the
+- **The contract holds.** The app's client in [core](https://github.com/hitechcloudvn/hitechcloud-mail-desktop-core) depends on the API in the
   README: change both together, and add a version when a change would break an older app.
 - **Tested.** Every route change comes with a Vitest test, and `pnpm typecheck && pnpm test` passes.
 - **No new dependencies** without asking first.
@@ -34,4 +34,4 @@ Commits and pull request titles follow [Conventional Commits](https://www.conven
 
 By submitting a contribution, you agree that it is licensed under the same terms as the project: the GNU Affero General Public License v3.0 or later. You keep your copyright. There is no contributor license agreement to sign.
 
-Questions or ideas? Talk to us on [Discord](https://nimbra.me/discord).
+Questions or ideas? Talk to us on [HiTechCloud Support](https://support.hitechcloud.vn).

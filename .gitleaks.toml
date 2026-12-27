@@ -1,0 +1,7 @@
+# Placeholders only: the example environment and a test's fake key.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "placeholders"
+paths = ['''^\.env\.example$''', '''^test/''']

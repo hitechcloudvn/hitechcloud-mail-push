@@ -5,7 +5,7 @@ import type { Env } from './validate.js';
 /** Payload version (`n.v`). */
 const V = 1;
 
-const ALERT = { title: 'Nimbra', body: 'New message' } as const;
+const ALERT = { title: 'HiTechCloud Mail', body: 'New message' } as const;
 
 export interface Push {
   pushType: 'alert' | 'background';

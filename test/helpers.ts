@@ -11,7 +11,7 @@ export const CONFIG = {
   addressHmacKey: 'test-hmac-key-0123456789abcdefghijklmnopqrstuvwxyz',
   googleClientIds: ['ios-client.apps.googleusercontent.com', 'desktop-client.apps.googleusercontent.com'],
   pubsubAudience: 'https://push.test/v1/gmail',
-  pubsubServiceAccount: 'nimbra-push-invoker@project.iam.gserviceaccount.com',
+  pubsubServiceAccount: 'hitechcloud-mail-push-invoker@project.iam.gserviceaccount.com',
   publicBaseUrl: 'https://push.test',
 };
 
@@ -159,7 +159,7 @@ export function deviceRequest(
   const init: RequestInit = {
     method,
     headers: {
-      'X-Nimbra-Device': device.id,
+      'X-HiTechCloud-Mail-Device': device.id,
       Authorization: `Bearer ${opts.secret ?? device.secret}`,
       'Content-Type': 'application/json',
       'X-Real-IP': opts.ip ?? `10.0.${Math.floor(ipCounter / 250)}.${ipCounter % 250}`,

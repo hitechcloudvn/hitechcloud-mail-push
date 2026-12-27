@@ -1,15 +1,19 @@
+<!-- hitechcloud:keep -->
+> **HiTechCloud Mail** is a modified version of [Nimbra push](https://github.com/nimbra-mail/push) by Luan Gjokaj and the Nimbra contributors, rebranded by [HiTechCloud](https://hitechcloud.vn). It keeps upstream's license (AGPL-3.0-or-later, [LICENSE](LICENSE)) and full history; what changed is in [CHANGES-HITECHCLOUD.md](CHANGES-HITECHCLOUD.md) and [NOTICE](NOTICE).
+<!-- /hitechcloud:keep -->
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/icon-dark.png" />
-    <img src=".github/assets/icon-light.png" alt="Nimbra" width="128" height="128" />
+    <img src=".github/assets/icon-light.png" alt="HiTechCloud Mail" width="128" height="128" />
   </picture>
 
-  <h1>Nimbra push</h1>
+  <h1>HiTechCloud Mail push</h1>
 
   <p><strong>New mail the moment it arrives. Never the mail itself.</strong></p>
 
   <p>
-    The push relay behind <a href="https://github.com/nimbra-mail/ios">Nimbra for iOS</a> and <a href="https://github.com/nimbra-mail/android">Android</a>, at <code>push.nimbra.me</code>.<br />
+    The push relay behind <a href="https://github.com/hitechcloudvn/hitechcloud-mail-ios">HiTechCloud Mail for iOS</a> and <a href="https://github.com/hitechcloudvn/hitechcloud-mail-android">Android</a>, at <code>push-mail.hitechcloud.vn</code>.<br />
     It turns Gmail and Outlook's "something changed" signals into Apple and Firebase pushes, and the phone fetches the mail itself.
   </p>
 
@@ -19,7 +23,7 @@
     <img src="https://img.shields.io/badge/store-Upstash%20Redis-00e9a3?style=flat&logo=redis&logoColor=white" alt="Upstash Redis" />
     <img src="https://img.shields.io/badge/push-Gmail%20%C2%B7%20Outlook%20%E2%86%92%20APNs%20%C2%B7%20FCM-555?style=flat" alt="Gmail and Outlook to APNs and FCM" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-3da639?style=flat" alt="AGPL-3.0 license" /></a>
-    <a href="https://nimbra.me/discord"><img src="https://img.shields.io/badge/chat-Discord-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord" /></a>
+    <a href="https://support.hitechcloud.vn"><img src="https://img.shields.io/badge/support-HiTechCloud-0b6fb8?style=flat" alt="HiTechCloud Support" /></a>
   </p>
 
   <p>
@@ -29,7 +33,7 @@
     <a href="#local-development">Development</a> ·
     <a href="#deploy">Deploy</a> ·
     <a href="CONTRIBUTING.md">Contributing</a> ·
-    <a href="https://nimbra.me/discord">Discord</a>
+    <a href="https://support.hitechcloud.vn">Support</a>
   </p>
 </div>
 
@@ -49,7 +53,7 @@ IMAP accounts have no push to listen to; the app checks them in the background.
 
 It runs as TypeScript on Vercel Functions (Node.js runtime, no framework), with Upstash Redis for
 state, HTTP/2 straight to APNs, and FCM's HTTP v1 API for Android. The mail engine's client for it lives in
-[core](https://github.com/nimbra-mail/core).
+[core](https://github.com/hitechcloudvn/hitechcloud-mail-desktop-core).
 
 ## Privacy
 
@@ -77,9 +81,9 @@ The relay knows that *some* account changed, and which device to wake. Nothing m
 ## API (v1)
 
 All bodies are JSON, at most 4 KB (`POST /v1/accounts` up to 8 KB, for work account tokens; Graph notification batches up to 64 KB). The full
-contract, shared with the client in `nimbra-core`, is summed up here.
+contract, shared with the client in `hitechcloud-mail-core`, is summed up here.
 
-Device calls carry `X-Nimbra-Device: <uuid v4>` and `Authorization: Bearer <device secret>`
+Device calls carry `X-HiTechCloud-Mail-Device: <uuid v4>` and `Authorization: Bearer <device secret>`
 (32 random bytes, base64url). The first `POST /v1/devices` stores the secret's SHA-256;
 every later call must present the same secret.
 
@@ -93,13 +97,13 @@ every later call must present the same secret.
 | `POST /v1/graph` | `?validationToken=` echo (`text/plain`), or change notifications: clientState checked in constant time, dedupe on subscription and message for 10 minutes. An inbox subscription's message is an alert; an all-folders one's is a silent wake, coalesced | 200 (echo), 202 |
 | `POST /v1/graph/lifecycle` | Same echo; `reauthorizationRequired`, `subscriptionRemoved` and `missed` send the device a renew push | 200 (echo), 202 |
 
-### APNs payloads (topic `com.riangle.nimbra`)
+### APNs payloads (topic `vn.hitechcloud.mail`)
 
 `n.v` is the payload version, `n.a` the app's hint.
 
 | Push | Type, priority | Payload |
 | --- | --- | --- |
-| Graph new message | alert, 10 | `{"aps":{"alert":{"title":"Nimbra","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"m","a":"<hint>","m":"<message id>"}}` |
+| Graph new message | alert, 10 | `{"aps":{"alert":{"title":"HiTechCloud Mail","body":"New message"},"mutable-content":1,"sound":"default"},"n":{"v":1,"p":"m","a":"<hint>","m":"<message id>"}}` |
 | Graph, all folders | background, 5 | `{"aps":{"content-available":1},"n":{"v":1,"p":"f","a":"<hint>"}}` |
 | Gmail change, `background` mode | background, 5 | `{"aps":{"content-available":1},"n":{"v":1,"p":"g","a":"<hint>","h":"<historyId>"}}` |
 | Gmail change, `alert` mode | alert, 10 | the Graph alert with `"p":"g","h":"<historyId>"` and no `m` |
@@ -171,14 +175,14 @@ in their own folders and labels too, as the Mac app's "Notify about: All folders
 | --- | --- |
 | `APNS_KEY_ID` | The APNs auth key's id |
 | `APNS_TEAM_ID` | The Apple developer team id |
-| `APNS_TOPIC` | The app's bundle id (`com.riangle.nimbra`) |
+| `APNS_TOPIC` | The app's bundle id (`vn.hitechcloud.mail`) |
 | `APNS_PRIVATE_KEY` | The `.p8` key's PEM (escaped `\n` newlines are fine). Never commit it |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, set by the Vercel integration (`UPSTASH_REDIS_REST_URL` and `_TOKEN` work too) |
 | `ADDRESS_HMAC_KEY` | At least 32 random characters (`openssl rand -base64 48`). Changing it orphans every Gmail registration until the apps register again |
 | `GOOGLE_CLIENT_IDS` | Comma-separated OAuth client ids whose tokens may register Gmail accounts |
 | `PUBSUB_AUDIENCE` | The OIDC audience set on the Pub/Sub push subscription: `PUBLIC_BASE_URL/v1/gmail` |
 | `PUBSUB_SERVICE_ACCOUNT` | The invoker service account's email |
-| `PUBLIC_BASE_URL` | The public origin, `https://push.nimbra.me`, no trailing slash |
+| `PUBLIC_BASE_URL` | The public origin, `https://push-mail.hitechcloud.vn`, no trailing slash |
 | `FCM_PROJECT_ID` | Optional, for Android: the Firebase project's id |
 | `FCM_CLIENT_EMAIL` | The sending service account's email (`…@<project>.iam.gserviceaccount.com`) |
 | `FCM_PRIVATE_KEY` | That service account key's `private_key` PEM (escaped `\n` newlines are fine). Never commit it |
@@ -226,7 +230,7 @@ vercel dev
 
 ## Deploy
 
-1. A Vercel project from this repo (framework preset: Other), domain `push.nimbra.me`.
+1. A Vercel project from this repo (framework preset: Other), domain `push-mail.hitechcloud.vn`.
 2. The Upstash Redis integration on the project (sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
 3. The other variables above, for Production (and Preview if previews should work).
    Mark `APNS_PRIVATE_KEY`, `FCM_PRIVATE_KEY` and `ADDRESS_HMAC_KEY` sensitive.
@@ -240,7 +244,7 @@ signed with an OIDC token from a service account that has no keys.
 ```bash
 PROJECT=<project id>
 PROJECT_NUMBER=<project number>
-INVOKER=nimbra-push-invoker@$PROJECT.iam.gserviceaccount.com
+INVOKER=hitechcloud-mail-push-invoker@$PROJECT.iam.gserviceaccount.com
 
 gcloud services enable pubsub.googleapis.com --project $PROJECT
 
@@ -251,8 +255,8 @@ gcloud pubsub topics add-iam-policy-binding gmail-push --project $PROJECT \
   --role roles/pubsub.publisher
 
 # The invoker: an identity for the push, with no keys (never create one).
-gcloud iam service-accounts create nimbra-push-invoker --project $PROJECT \
-  --display-name "Nimbra push invoker"
+gcloud iam service-accounts create hitechcloud-mail-push-invoker --project $PROJECT \
+  --display-name "HiTechCloud Mail push invoker"
 # Pub/Sub's service agent mints the invoker's OIDC tokens.
 gcloud iam service-accounts add-iam-policy-binding $INVOKER --project $PROJECT \
   --member serviceAccount:service-$PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com \
@@ -261,14 +265,14 @@ gcloud iam service-accounts add-iam-policy-binding $INVOKER --project $PROJECT \
 # The push subscription, authenticated with OIDC (audience = PUBLIC_BASE_URL/v1/gmail).
 gcloud pubsub subscriptions create gmail-push-relay --project $PROJECT \
   --topic gmail-push \
-  --push-endpoint https://push.nimbra.me/v1/gmail \
+  --push-endpoint https://push-mail.hitechcloud.vn/v1/gmail \
   --push-auth-service-account $INVOKER \
-  --push-auth-token-audience https://push.nimbra.me/v1/gmail \
+  --push-auth-token-audience https://push-mail.hitechcloud.vn/v1/gmail \
   --ack-deadline 10 \
   --expiration-period never
 ```
 
-Then set `PUBSUB_AUDIENCE=https://push.nimbra.me/v1/gmail` and
+Then set `PUBSUB_AUDIENCE=https://push-mail.hitechcloud.vn/v1/gmail` and
 `PUBSUB_SERVICE_ACCOUNT=$INVOKER`. The app watches the mailbox with
 `topicName: projects/<project id>/topics/gmail-push`.
 
@@ -279,11 +283,11 @@ Android app's `google-services.json` comes from (it can be the Pub/Sub project).
 
 ```bash
 PROJECT=<firebase project id>
-SENDER=nimbra-push-fcm@$PROJECT.iam.gserviceaccount.com
+SENDER=hitechcloud-mail-push-fcm@$PROJECT.iam.gserviceaccount.com
 
 gcloud services enable fcm.googleapis.com --project $PROJECT
-gcloud iam service-accounts create nimbra-push-fcm --project $PROJECT \
-  --display-name "Nimbra push FCM sender"
+gcloud iam service-accounts create hitechcloud-mail-push-fcm --project $PROJECT \
+  --display-name "HiTechCloud Mail push FCM sender"
 gcloud projects add-iam-policy-binding $PROJECT \
   --member serviceAccount:$SENDER --role roles/firebasecloudmessaging.admin
 # One key, straight into Vercel; never keep it on disk or in the repo.
@@ -298,10 +302,29 @@ Then set `FCM_PROJECT_ID=$PROJECT` and `FCM_CLIENT_EMAIL=$SENDER`, and redeploy.
 [CONTRIBUTING.md](CONTRIBUTING.md) has how to work on it and the commit style
 ([Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)). Found a security problem? Report it
 privately: see [SECURITY.md](SECURITY.md).
-Questions or ideas? Talk to us on [Discord](https://nimbra.me/discord).
+Questions or ideas? Talk to us on [HiTechCloud Support](https://support.hitechcloud.vn).
 
 ## License
 
-Nimbra push is free software, licensed under the GNU Affero General Public License v3.0 or later ([LICENSE](LICENSE)). Versions released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)).
+HiTechCloud Mail push is free software, licensed under the GNU Affero General Public License v3.0 or later ([LICENSE](LICENSE)). Versions released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)).
 
-The AGPL asks that anyone who runs a modified version as a network service offers its source to the people who use it. The relay has no user-facing interface: the source of the relay running at `push.nimbra.me` is this repository. If you run a modified relay, offer its source to the people who use it, under the same license.
+The AGPL asks that anyone who runs a modified version as a network service offers its source to the people who use it. The relay has no user-facing interface: the source of the relay running at `push-mail.hitechcloud.vn` is this repository. If you run a modified relay, offer its source to the people who use it, under the same license.
+
+## Self-hosting (HiTechCloud)
+
+Besides Vercel, the relay runs as a plain Node 24 server with the same routes (`selfhost/server.ts`):
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+PORT=8080 HOST=127.0.0.1 pnpm start      # behind a TLS reverse proxy at PUBLIC_BASE_URL
+```
+
+Or with Docker, Redis included (an Upstash-compatible REST proxy in front of it):
+
+```sh
+cp .env.example .env    # fill it in
+SRH_TOKEN=$(openssl rand -hex 32) docker compose -f selfhost/docker-compose.yml up -d
+```
+
+`selfhost/hitechcloud-mail-push.service` is a sample systemd unit. `GET /healthz` answers 204.

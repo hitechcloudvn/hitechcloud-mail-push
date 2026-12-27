@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["api", "src", "test", "vitest.config.ts"]
+  "include": ["api", "src", "selfhost", "test", "vitest.config.ts"]
 }
