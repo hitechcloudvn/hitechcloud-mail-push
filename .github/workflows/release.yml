@@ -33,7 +33,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # hitechcloud:keep (the notes name the upstream project on purpose)
           gh release create "$GITHUB_REF_NAME" hitechcloud-mail-push-*.tar.gz* \
             --title "HiTechCloud Mail push $GITHUB_REF_NAME" \
             --notes "Push relay for HiTechCloud Mail, a modified version of nimbra-mail/push (AGPL-3.0-or-later). Built server for self-hosting (Node 24): \`pnpm install --prod && node dist/selfhost/server.js\`; see README.md and CHANGES-HITECHCLOUD.md. Not deployed yet." \
             --prerelease
+          # /hitechcloud:keep

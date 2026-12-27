@@ -158,6 +158,7 @@ NAME_RULES = [
     (r"NIMBRA", UPPER),
     (r"Nimbra(?=[A-Za-z0-9_])", IDENT),
     (r"(?<=[A-Za-z0-9_])(?<!\\[ntr0])Nimbra", IDENT),
+    (r"(?<=[A-Za-z0-9_]\.)Nimbra\b", IDENT),  # Theme.Nimbra (Android styles)
     (r"Nimbra", "{D}"),
     (r"\bnimbra://", KEBAB + "://"),
     (r"\bnimbra::", SNAKE + "::"),
