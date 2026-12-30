@@ -10,10 +10,12 @@
 
   <h1>HiTechCloud Mail push</h1>
 
+  <p><strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a></p>
+
   <p><strong>New mail the moment it arrives. Never the mail itself.</strong></p>
 
   <p>
-    The push relay behind <a href="https://github.com/hitechcloudvn/hitechcloud-mail-ios">HiTechCloud Mail for iOS</a> and <a href="https://github.com/hitechcloudvn/hitechcloud-mail-android">Android</a>, at <code>push-mail.hitechcloud.vn</code>.<br />
+    The push relay behind <a href="https://github.com/hitechcloudvn/hitechcloud-mail-ios">HiTechCloud Mail for iOS</a> and <a href="https://github.com/hitechcloudvn/hitechcloud-mail-android">Android</a>.<br />
     It turns Gmail and Outlook's "something changed" signals into Apple and Firebase pushes, and the phone fetches the mail itself.
   </p>
 
@@ -36,6 +38,8 @@
     <a href="https://support.hitechcloud.vn">Support</a>
   </p>
 </div>
+
+> **Not running yet.** The apps are set to use `push-mail.hitechcloud.vn`, and no relay runs there: until HiTechCloud deploys one, they check for mail in the background instead. [Deploy](#deploy) has what it needs.
 
 ## How it works
 
