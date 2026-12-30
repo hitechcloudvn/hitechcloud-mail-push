@@ -1,15 +1,17 @@
 # Security policy
 
-HiTechCloud Mail push is the relay that wakes HiTechCloud Mail's iOS app when new mail arrives. It never sees mail, but it does hold
-device ids, push tokens and hashed addresses, and it decides which iPhone hears about which mailbox. We take security
+HiTechCloud Mail push is the relay that wakes HiTechCloud Mail's iOS and Android apps when new mail arrives. It never sees mail, but it does hold
+device ids, push tokens and hashed addresses, and it decides which phone hears about which mailbox. We take security
 reports seriously. Thanks for helping keep it safe.
 
 ## Supported versions
 
 | Version | Fixes |
 | --- | --- |
-| `main` (what runs at `push-mail.hitechcloud.vn`) | ✅ |
+| `main` | ✅ |
 | Anything older | ❌ |
+
+No public relay runs at `push-mail.hitechcloud.vn` yet. If you run your own, keep it on the latest `main`.
 
 ## Reporting a vulnerability
 

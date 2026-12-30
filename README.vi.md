@@ -8,6 +8,10 @@ Gmail và Outlook báo được là hộp thư có thay đổi, nhưng không g�
 
 **Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/hitechcloud-mail-push-vi.pptx), [PDF](docs/presentation/hitechcloud-mail-push-vi.pdf)
 
+**Tài liệu tiếng Việt**: [mục lục](docs/vi/README.md) · [giới thiệu](docs/vi/GIOI-THIEU.md) · [cài đặt và vận hành](docs/vi/HUONG-DAN-SU-DUNG.md) · [kỹ thuật](docs/vi/KY-THUAT.md)
+
+**Bản đầy đủ**: [PowerPoint](docs/presentation/hitechcloud-mail-push-day-du-vi.pptx), [PDF](docs/presentation/hitechcloud-mail-push-day-du-vi.pdf) · [Catalog](docs/presentation/hitechcloud-mail-push-catalog-vi.pdf) · [Sổ tay kỹ thuật](docs/presentation/hitechcloud-mail-push-so-tay-ky-thuat-vi.pdf)
+
 <p align="center"><img src="docs/presentation/images/features-vi.png" alt="Dịch vụ làm gì: Hai nguồn tín hiệu; Hai đích đến; Kiểm tra người gọi; Gộp tín hiệu dồn; Có giới hạn; Nhật ký kín"></p>
 
 ## Cách hoạt động
@@ -66,7 +70,7 @@ Bộ kiểm thử chạy không cần mạng, dùng kho trong bộ nhớ và ph�
 ## Triển khai
 
 - **Vercel:** tạo dự án từ repo này kèm tích hợp Upstash Redis. Xem [Deploy](docs/REFERENCE.md#deploy).
-- **Máy chủ của bạn:** `pnpm build`, rồi `PORT=8080 HOST=127.0.0.1 pnpm start` sau một reverse proxy có TLS, hoặc Docker Compose trong `selfhost/`. Xem [Self-hosting](docs/REFERENCE.md#self-hosting-hitechcloud).
+- **Máy chủ của bạn:** `pnpm build`, rồi `PORT=8080 HOST=127.0.0.1 pnpm start` sau một reverse proxy có TLS, hoặc Docker với `selfhost/Dockerfile` và kho Upstash. Mẫu Docker Compose chưa chạy được với Redis thường. Xem [Self-hosting](docs/REFERENCE.md#self-hosting-hitechcloud).
 - **Tài khoản đám mây:** lệnh thiết lập [Pub/Sub](docs/REFERENCE.md#google-cloud-pubsub-setup) và [Firebase](docs/REFERENCE.md#firebase-android-setup).
 
 ## Đóng góp

@@ -8,6 +8,8 @@ Relay that wakes the phone when a mailbox changes, without seeing the mail.
 
 Download: [PowerPoint](hitechcloud-mail-push-en.pptx) · [PDF](hitechcloud-mail-push-en.pdf)
 
+Full set in Vietnamese: [deck](hitechcloud-mail-push-day-du-vi.pdf) · [catalog](hitechcloud-mail-push-catalog-vi.pdf) · [handbook](hitechcloud-mail-push-so-tay-ky-thuat-vi.pdf) · [guides](../vi/README.md)
+
 ## Push without giving up privacy
 
 | Before | With this project |
@@ -40,7 +42,7 @@ Download: [PowerPoint](hitechcloud-mail-push-en.pptx) · [PDF](hitechcloud-mail-
 1. Create the APNs key and, for Android, the Firebase account
 2. Set up the Pub/Sub topic and its push subscription
 3. Fill in .env from .env.example
-4. Deploy on Vercel or with selfhost/, then check /healthz
+4. Deploy on Vercel or with selfhost/, then check /healthz and one call to /v1/graph
 
 ```bash
 pnpm install --frozen-lockfile
@@ -50,14 +52,14 @@ pnpm build
 # plain Node 24 server behind a TLS proxy
 PORT=8080 HOST=127.0.0.1 pnpm start
 
-# or Docker, Redis included
-cp .env.example .env
-SRH_TOKEN=$(openssl rand -hex 32) \
-  docker compose -f selfhost/docker-compose.yml up -d
+# or Docker, with an Upstash store in .env
+docker build -f selfhost/Dockerfile -t hitechcloud-mail-push .
+docker run -d --env-file .env -p 127.0.0.1:8080:8080 hitechcloud-mail-push
 ```
 
 ## What to expect
 
+- **Docker Compose does not work with plain Redis yet.** The rate limiter needs Upstash, see the [reference](../REFERENCE.md#self-hosting-hitechcloud)
 - **No public relay.** Nothing answers at push-mail.hitechcloud.vn yet
 - **IMAP is not covered.** IMAP accounts have no signal to forward, apps poll them
 - **AGPL duty.** If you run a modified relay for others, offer them its source

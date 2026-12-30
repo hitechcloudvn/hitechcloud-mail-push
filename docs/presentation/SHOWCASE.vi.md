@@ -8,6 +8,8 @@ Máy chủ đánh thức điện thoại khi hộp thư thay đổi mà không t
 
 Tải về: [PowerPoint](hitechcloud-mail-push-vi.pptx) · [PDF](hitechcloud-mail-push-vi.pdf)
 
+Bản đầy đủ: [PowerPoint](hitechcloud-mail-push-day-du-vi.pptx) · [PDF](hitechcloud-mail-push-day-du-vi.pdf) · [Catalog](hitechcloud-mail-push-catalog-vi.pdf) · [Sổ tay kỹ thuật](hitechcloud-mail-push-so-tay-ky-thuat-vi.pdf) · [Tài liệu tiếng Việt](../vi/README.md)
+
 ## Báo ngay mà vẫn giữ riêng tư
 
 | Trước đây | Với dự án này |
@@ -40,7 +42,7 @@ Tải về: [PowerPoint](hitechcloud-mail-push-vi.pptx) · [PDF](hitechcloud-mai
 1. Tạo khoá APNs và tài khoản Firebase nếu cần Android
 2. Tạo topic Pub/Sub và đăng ký đẩy
 3. Điền .env theo .env.example
-4. Triển khai trên Vercel hoặc bằng selfhost/, rồi thử /healthz
+4. Triển khai trên Vercel hoặc bằng selfhost/, rồi thử /healthz và một lần gọi vào /v1/graph
 
 ```bash
 pnpm install --frozen-lockfile
@@ -50,14 +52,14 @@ pnpm build
 # plain Node 24 server behind a TLS proxy
 PORT=8080 HOST=127.0.0.1 pnpm start
 
-# or Docker, Redis included
-cp .env.example .env
-SRH_TOKEN=$(openssl rand -hex 32) \
-  docker compose -f selfhost/docker-compose.yml up -d
+# or Docker, with an Upstash store in .env
+docker build -f selfhost/Dockerfile -t hitechcloud-mail-push .
+docker run -d --env-file .env -p 127.0.0.1:8080:8080 hitechcloud-mail-push
 ```
 
 ## Nên biết trước
 
+- **Docker Compose chưa chạy với Redis thường.** Thư viện giới hạn tần suất cần Upstash, xem [REFERENCE](../REFERENCE.md#self-hosting-hitechcloud)
 - **Chưa có máy chủ công khai.** Hiện chưa có gì chạy ở push-mail.hitechcloud.vn
 - **Không áp dụng cho IMAP.** Tài khoản IMAP không có tín hiệu để chuyển, ứng dụng tự kiểm tra
 - **Nghĩa vụ AGPL.** Chạy bản đã sửa cho người khác thì phải đưa họ mã nguồn

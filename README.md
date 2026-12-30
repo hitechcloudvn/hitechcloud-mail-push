@@ -8,6 +8,8 @@ Gmail and Outlook can say that a mailbox changed, but they cannot reach an app o
 
 **Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-mail-push-en.pptx), [PDF](docs/presentation/hitechcloud-mail-push-en.pdf)
 
+**Full set in Vietnamese**: [guides](docs/vi/README.md) · [deck](docs/presentation/hitechcloud-mail-push-day-du-vi.pdf) · [catalog](docs/presentation/hitechcloud-mail-push-catalog-vi.pdf) · [handbook](docs/presentation/hitechcloud-mail-push-so-tay-ky-thuat-vi.pdf)
+
 <p align="center"><img src="docs/presentation/images/features-en.png" alt="What the relay does: Two sources; Two targets; Checked callers; Bursts merged; Limits; Quiet logs"></p>
 
 ## How it works
@@ -68,7 +70,7 @@ The tests run offline with an in-memory store and fake senders.
 ## Deployment
 
 - **Vercel:** a project from this repository with the Upstash Redis integration. See [Deploy](docs/REFERENCE.md#deploy).
-- **Your own server:** `pnpm build`, then `PORT=8080 HOST=127.0.0.1 pnpm start` behind a TLS reverse proxy, or Docker Compose in `selfhost/`. See [Self-hosting](docs/REFERENCE.md#self-hosting-hitechcloud).
+- **Your own server:** `pnpm build`, then `PORT=8080 HOST=127.0.0.1 pnpm start` behind a TLS reverse proxy, or Docker with `selfhost/Dockerfile` and an Upstash store. The Docker Compose sample does not work with plain Redis yet. See [Self-hosting](docs/REFERENCE.md#self-hosting-hitechcloud).
 - **Cloud accounts:** [Pub/Sub](docs/REFERENCE.md#google-cloud-pubsub-setup) and [Firebase](docs/REFERENCE.md#firebase-android-setup) commands.
 
 ## Contributing

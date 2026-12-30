@@ -279,7 +279,7 @@ Questions or ideas? Talk to us on [HiTechCloud Support](https://support.hitechcl
 
 HiTechCloud Mail push is free software, licensed under the GNU Affero General Public License v3.0 or later ([LICENSE](../LICENSE)). Versions released before this change were MIT ([docs/license-history/MIT-LICENSE.txt](../docs/license-history/MIT-LICENSE.txt)).
 
-The AGPL asks that anyone who runs a modified version as a network service offers its source to the people who use it. The relay has no user-facing interface: the source of the relay running at `push-mail.hitechcloud.vn` is this repository. If you run a modified relay, offer its source to the people who use it, under the same license.
+The AGPL asks that anyone who runs a modified version as a network service offers its source to the people who use it. The relay has no user-facing interface: its source is this repository (no public relay runs at `push-mail.hitechcloud.vn` yet). If you run a modified relay, offer its source to the people who use it, under the same license.
 
 ## Self-hosting (HiTechCloud)
 
@@ -291,11 +291,21 @@ pnpm build
 PORT=8080 HOST=127.0.0.1 pnpm start      # behind a TLS reverse proxy at PUBLIC_BASE_URL
 ```
 
-Or with Docker, Redis included (an Upstash-compatible REST proxy in front of it):
+The reverse proxy must overwrite `X-Real-IP` with the caller's address. Without the header every caller shares one
+registration limit; if the caller's own value passes through, the limit can be avoided.
+
+`selfhost/docker-compose.yml` starts the relay with a local Redis behind an Upstash-compatible REST proxy. **It does not
+work with plain Redis yet:** `@upstash/ratelimit` 2.2.2 sends scripts with the `allow-key-locking` flag, which Redis
+7.0.15 rejects ("Unexpected flag in script shebang"), so registration answers 500. Point `KV_REST_API_URL` at Upstash and
+run the `selfhost/Dockerfile` image alone until that is solved. The Compose command, for reference:
 
 ```sh
 cp .env.example .env    # fill it in
 SRH_TOKEN=$(openssl rand -hex 32) docker compose -f selfhost/docker-compose.yml up -d
 ```
 
-`selfhost/hitechcloud-mail-push.service` is a sample systemd unit. `GET /healthz` answers 204.
+`selfhost/hitechcloud-mail-push.service` is a sample systemd unit. Install with dev dependencies, build, then
+`pnpm prune --prod`: the build needs TypeScript.
+
+`GET /healthz` answers 204 while the process is up; it does not check the variables. To check them, call
+`POST /v1/graph?validationToken=ok`: 200 with `ok` means that they were read, 500 that one is missing or wrong.
