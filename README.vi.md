@@ -1,39 +1,82 @@
-<div align="center">
-  <img src=".github/assets/icon-light.png" alt="HiTechCloud Mail" width="128" height="128" />
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="HiTechCloud Mail push: Máy chủ đánh thức điện thoại khi hộp thư thay đổi mà không thấy nội dung thư"></p>
 
-  <h1>HiTechCloud Mail push</h1>
+# HiTechCloud Mail push
 
-  <p><a href="README.md">English</a> · <strong>Tiếng Việt</strong></p>
+[English](README.md) · **Tiếng Việt**
 
-  <p><strong>Báo có thư mới ngay lập tức. Không bao giờ chạm vào nội dung thư.</strong></p>
-</div>
+Gmail và Outlook báo được là hộp thư có thay đổi, nhưng không gọi thẳng tới ứng dụng trên điện thoại. Dịch vụ TypeScript này nhận tín hiệu đó rồi đánh thức đúng iPhone hoặc máy Android, và điện thoại tự tải thư. **Dịch vụ chưa vận hành:** các ứng dụng HiTechCloud Mail vẫn kiểm tra thư trong nền cho tới khi có máy chủ được triển khai.
 
-> **HiTechCloud Mail** là bản chỉnh sửa của một dự án mã nguồn mở, do [HiTechCloud](https://hitechcloud.vn) đổi thương hiệu theo cùng giấy phép AGPL-3.0-or-later. Dự án gốc và tác giả được ghi trong [NOTICE](NOTICE), các thay đổi trong [CHANGES-HITECHCLOUD.md](CHANGES-HITECHCLOUD.md).
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/hitechcloud-mail-push-vi.pptx), [PDF](docs/presentation/hitechcloud-mail-push-vi.pdf)
 
-Máy chủ chuyển tiếp thông báo cho HiTechCloud Mail trên [iOS](https://github.com/hitechcloudvn/hitechcloud-mail-ios) và [Android](https://github.com/hitechcloudvn/hitechcloud-mail-android).
-
-> **Chưa vận hành.** Ứng dụng được cài sẵn địa chỉ `push-mail.hitechcloud.vn` nhưng chưa có máy chủ nào chạy ở đó. Trước khi HiTechCloud triển khai, ứng dụng kiểm tra thư mới trong nền.
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Dịch vụ làm gì: Hai nguồn tín hiệu; Hai đích đến; Kiểm tra người gọi; Gộp tín hiệu dồn; Có giới hạn; Nhật ký kín"></p>
 
 ## Cách hoạt động
 
-1. **Điện thoại nhờ nhà cung cấp theo dõi hộp thư** bằng chính phiên đăng nhập của nó: Gmail qua Google Cloud Pub/Sub, Outlook qua Microsoft Graph.
-2. **Nhà cung cấp báo cho máy chủ này** rằng hộp thư có thay đổi. Không có tiêu đề, người gửi hay nội dung.
-3. **Máy chủ đánh thức đúng điện thoại** qua APNs (iPhone) hoặc Firebase Cloud Messaging (Android), với một mã ẩn danh cho tài khoản.
-4. **Điện thoại tự tải thư mới** thẳng từ Gmail hoặc Outlook và hiện thông báo.
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Nhà cung cấp → Máy chủ chuyển tiếp → APNs hoặc FCM → Điện thoại"></p>
 
-Tài khoản IMAP không có cơ chế này; ứng dụng kiểm tra chúng trong nền.
+## Nguồn gốc
 
-## Quyền riêng tư
+> **HiTechCloud Mail** là bản chỉnh sửa của một dự án mã nguồn mở, do [HiTechCloud](https://hitechcloud.vn) đổi thương hiệu theo cùng giấy phép AGPL-3.0-or-later. Dự án gốc và tác giả được ghi trong [NOTICE](NOTICE), các thay đổi trong [CHANGES-HITECHCLOUD.md](CHANGES-HITECHCLOUD.md).
 
-- Không nhận, không lưu nội dung thư.
-- Không giữ mã truy cập OAuth: chỉ dùng một lần khi đăng ký để xác nhận chủ tài khoản rồi bỏ.
-- Địa chỉ Gmail chỉ được lưu dưới dạng HMAC; thông báo đẩy không bao giờ chứa địa chỉ.
-- Mọi dữ liệu lưu trong Redis đều có thời hạn, và nhật ký chỉ ghi một số trường cố định, không có địa chỉ hay mã.
+## Máy chủ biết những gì
 
-## Phát triển và triển khai
+- **Không có thư.** Tín hiệu của Gmail gồm địa chỉ và mã lịch sử, của Graph gồm mã đăng ký và mã thư. Điện thoại tự tải thư bằng kết nối của nó.
+- **Không giữ mã OAuth.** Lúc đăng ký, ứng dụng gửi mã truy cập một lần để chứng minh là chủ tài khoản. Mã này không được lưu, không vào nhật ký.
+- **Không giữ địa chỉ.** Địa chỉ Gmail lưu dưới dạng HMAC. Thông báo đẩy mang một mã ẩn danh, máy chủ từ chối mã có ký tự `@`.
+- **Dữ liệu nào cũng hết hạn.** Mọi bản ghi trong Redis đều có thời hạn.
+- **Nhật ký** chỉ có các trường cố định, không có địa chỉ, mã truy cập hay mã định danh.
 
-API, biến môi trường, cách chạy trên máy và cách triển khai có trong [README tiếng Anh](README.md#api-v1).
+Tài khoản IMAP không có tín hiệu để nghe. Ứng dụng kiểm tra chúng trong nền.
+
+## Các đường dẫn
+
+| Đường dẫn | Mục đích |
+| --- | --- |
+| `POST`, `DELETE /v1/devices` | Đăng ký, cập nhật hoặc quên một thiết bị |
+| `POST`, `DELETE /v1/accounts` | Đăng ký địa chỉ Gmail hoặc subscription Graph cho thiết bị |
+| `POST /v1/gmail` | Nhận tín hiệu Pub/Sub, xác thực bằng OIDC |
+| `POST /v1/graph`, `/v1/graph/lifecycle` | Nhận thông báo từ Microsoft Graph |
+| `GET /healthz` | Trả 204 trên máy chủ tự vận hành |
+
+Nội dung yêu cầu, câu trả lời, dữ liệu đẩy, cách gộp và giới hạn nằm trong [docs/REFERENCE.md](docs/REFERENCE.md#api-v1) (tiếng Anh).
+
+## Biến môi trường
+
+| Biến | Dùng cho |
+| --- | --- |
+| `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_TOPIC`, `APNS_PRIVATE_KEY` | Thông báo đẩy của Apple |
+| `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | Thông báo Android, đặt cả ba hoặc bỏ cả ba |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis |
+| `ADDRESS_HMAC_KEY` | Ít nhất 32 ký tự ngẫu nhiên |
+| `GOOGLE_CLIENT_IDS`, `PUBSUB_AUDIENCE`, `PUBSUB_SERVICE_ACCOUNT` | Đăng ký Gmail và Pub/Sub |
+| `PUBLIC_BASE_URL` | Địa chỉ công khai của máy chủ, không có dấu `/` ở cuối |
+
+Không commit khoá riêng. [docs/REFERENCE.md](docs/REFERENCE.md#environment) giải thích từng biến.
+
+## Phát triển
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm test
+```
+
+Bộ kiểm thử chạy không cần mạng, dùng kho trong bộ nhớ và phần gửi giả.
+
+## Triển khai
+
+- **Vercel:** tạo dự án từ repo này kèm tích hợp Upstash Redis. Xem [Deploy](docs/REFERENCE.md#deploy).
+- **Máy chủ của bạn:** `pnpm build`, rồi `PORT=8080 HOST=127.0.0.1 pnpm start` sau một reverse proxy có TLS, hoặc Docker Compose trong `selfhost/`. Xem [Self-hosting](docs/REFERENCE.md#self-hosting-hitechcloud).
+- **Tài khoản đám mây:** lệnh thiết lập [Pub/Sub](docs/REFERENCE.md#google-cloud-pubsub-setup) và [Firebase](docs/REFERENCE.md#firebase-android-setup).
+
+## Đóng góp
+
+[CONTRIBUTING.md](CONTRIBUTING.md) mô tả cách làm việc. Báo lỗ hổng bảo mật riêng theo [SECURITY.md](SECURITY.md). Câu hỏi gửi tới [HiTechCloud Support](https://support.hitechcloud.vn).
 
 ## Giấy phép
 
-AGPL-3.0-or-later ([LICENSE](LICENSE)). Báo lỗ hổng bảo mật theo [SECURITY.md](SECURITY.md); hỗ trợ tại [HiTechCloud Support](https://support.hitechcloud.vn).
+GNU Affero General Public License v3.0 trở lên ([LICENSE](LICENSE)). Các phiên bản phát hành trước khi đổi giấy phép dùng MIT ([docs/license-history/MIT-LICENSE.txt](docs/license-history/MIT-LICENSE.txt)). Nếu bạn chạy bản đã sửa dưới dạng dịch vụ mạng, hãy cung cấp mã nguồn cho người dùng theo cùng giấy phép.
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Thông báo pháp lý](NOTICE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)
