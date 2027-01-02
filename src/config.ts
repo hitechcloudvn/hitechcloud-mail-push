@@ -1,11 +1,17 @@
+import { readFileSync } from 'node:fs';
+import { parseRedisUrl } from './redis.js';
+
 /** Server configuration, read once from the environment. */
 export interface Config {
   apnsKeyId: string;
   apnsTeamId: string;
   apnsTopic: string;
   apnsPrivateKey: string;
-  upstashUrl: string;
-  upstashToken: string;
+  /** Upstash's REST store; absent when `redisUrl` is used instead. */
+  upstashUrl?: string;
+  upstashToken?: string;
+  /** A plain Redis or Valkey server (`REDIS_URL`), only when no Upstash variable is set. */
+  redisUrl?: string;
   addressHmacKey: string;
   googleClientIds: string[];
   pubsubAudience: string;
@@ -40,10 +46,68 @@ function oneOf(env: NodeJS.ProcessEnv, ...names: string[]): string {
   throw new ConfigError(`missing ${names.join(' or ')}`);
 }
 
+function isSet(env: NodeJS.ProcessEnv, ...names: string[]): boolean {
+  return names.some((name) => env[name]?.trim());
+}
+
+/** A file named by a variable. The error names the variable, never the path or what is in it. */
+function fileOf(env: NodeJS.ProcessEnv, name: string): string {
+  try {
+    return readFileSync(required(env, name), 'utf8').trim();
+  } catch {
+    throw new ConfigError(`cannot read the file in ${name}`);
+  }
+}
+
+const UPSTASH_VARS = ['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL', 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN'];
+
+/** Upstash when any of its variables is set (Vercel's integration may add REDIS_URL too), else REDIS_URL. */
+function storeConfig(env: NodeJS.ProcessEnv): Pick<Config, 'upstashUrl' | 'upstashToken' | 'redisUrl'> {
+  const redisUrl = env.REDIS_URL?.trim();
+  if (!isSet(env, ...UPSTASH_VARS) && redisUrl) {
+    try {
+      parseRedisUrl(redisUrl);
+    } catch {
+      throw new ConfigError('REDIS_URL must be redis://host:port or unix:///path');
+    }
+    return { redisUrl };
+  }
+  if (!isSet(env, ...UPSTASH_VARS)) throw new ConfigError('missing KV_REST_API_URL and KV_REST_API_TOKEN, or REDIS_URL');
+  return {
+    upstashUrl: oneOf(env, 'KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL'),
+    upstashToken: oneOf(env, 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN'),
+  };
+}
+
 const FCM_VARS = ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY'] as const;
 
+/** The JSON key Google gives for a service account holds all three FCM variables. */
+function serviceAccount(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  if (isSet(env, ...FCM_VARS)) throw new ConfigError(`set FCM_SERVICE_ACCOUNT_FILE or ${FCM_VARS.join(', ')}, not both`);
+  let key: Record<string, unknown>;
+  try {
+    key = Object(JSON.parse(fileOf(env, 'FCM_SERVICE_ACCOUNT_FILE'))) as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof ConfigError) throw error;
+    throw new ConfigError('FCM_SERVICE_ACCOUNT_FILE is not a JSON key');
+  }
+  const { project_id: projectId, client_email: clientEmail, private_key: privateKey } = key;
+  if (typeof projectId !== 'string' || typeof clientEmail !== 'string' || typeof privateKey !== 'string') {
+    throw new ConfigError('FCM_SERVICE_ACCOUNT_FILE is not a service account key');
+  }
+  return { FCM_PROJECT_ID: projectId, FCM_CLIENT_EMAIL: clientEmail, FCM_PRIVATE_KEY: privateKey };
+}
+
+/** The .p8 key, from the variable or from the file APNS_PRIVATE_KEY_FILE names. */
+function apnsPrivateKey(env: NodeJS.ProcessEnv): string {
+  if (!isSet(env, 'APNS_PRIVATE_KEY') && isSet(env, 'APNS_PRIVATE_KEY_FILE')) return fileOf(env, 'APNS_PRIVATE_KEY_FILE');
+  // Vercel env values often carry the PEM with escaped newlines.
+  return required(env, 'APNS_PRIVATE_KEY').replace(/\\n/g, '\n');
+}
+
 /** FCM's service account: all three variables or none (then FCM is off). */
-function fcmConfig(env: NodeJS.ProcessEnv): FcmConfig | undefined {
+function fcmConfig(variables: NodeJS.ProcessEnv): FcmConfig | undefined {
+  const env = isSet(variables, 'FCM_SERVICE_ACCOUNT_FILE') ? serviceAccount(variables) : variables;
   const set = FCM_VARS.filter((name) => env[name]?.trim());
   if (set.length === 0) return undefined;
   if (set.length < FCM_VARS.length) throw new ConfigError(`set all of ${FCM_VARS.join(', ')} or none`);
@@ -70,10 +134,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     apnsKeyId: required(env, 'APNS_KEY_ID'),
     apnsTeamId: required(env, 'APNS_TEAM_ID'),
     apnsTopic: required(env, 'APNS_TOPIC'),
-    // Vercel env values often carry the PEM with escaped newlines.
-    apnsPrivateKey: required(env, 'APNS_PRIVATE_KEY').replace(/\\n/g, '\n'),
-    upstashUrl: oneOf(env, 'KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL'),
-    upstashToken: oneOf(env, 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN'),
+    apnsPrivateKey: apnsPrivateKey(env),
+    ...storeConfig(env),
     addressHmacKey,
     googleClientIds,
     pubsubAudience: required(env, 'PUBSUB_AUDIENCE'),

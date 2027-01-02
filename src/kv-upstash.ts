@@ -2,7 +2,7 @@ import { Redis } from '@upstash/redis';
 import type { Kv } from './kv.js';
 
 // Compares decimal strings by length, then lexically, so ids past 2^53 stay exact.
-const SET_IF_GREATER = `
+export const SET_IF_GREATER = `
 local cur = redis.call('GET', KEYS[1])
 local v = ARGV[1]
 if cur and (#v < #cur or (#v == #cur and v <= cur)) then

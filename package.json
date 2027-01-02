@@ -1,6 +1,6 @@
 {
   "name": "hitechcloud-mail-push",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "description": "HiTechCloud Mail's push relay: new-mail signals from Gmail and Microsoft Graph to iPhones over APNs and Android phones over FCM.",
   "license": "AGPL-3.0-or-later",

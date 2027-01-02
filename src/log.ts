@@ -26,8 +26,8 @@ function num(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : undefined;
 }
 
-/** Builds the line that would be written: only allowlisted fields, only safe values. */
-export function logLine(fields: LogFields): string {
+/** What a line may hold: only allowlisted fields, only safe values. */
+function safeFields(fields: LogFields): Record<string, string | number> {
   const line: Record<string, string | number> = {};
   const event = word(fields.event);
   line.event = event ?? 'invalid';
@@ -44,11 +44,26 @@ export function logLine(fields: LogFields): string {
   if (typeof fields.fcmError === 'string' && FCM_ERROR.test(fields.fcmError)) line.fcmError = fields.fcmError;
   const ms = num(fields.ms);
   if (ms !== undefined) line.ms = ms;
-  return JSON.stringify(line);
+  return line;
+}
+
+/** Builds the line that would be written. */
+export function logLine(fields: LogFields): string {
+  return JSON.stringify(safeFields(fields));
+}
+
+/** Receives what was logged, after the same allowlist: the metrics can never know more than the log. */
+export type LogListener = (line: Readonly<Record<string, string | number>>) => void;
+let listener: LogListener | undefined;
+
+export function onLog(next: LogListener | undefined): void {
+  listener = next;
 }
 
 export function log(fields: LogFields): void {
-  console.log(logLine(fields));
+  const line = safeFields(fields);
+  console.log(JSON.stringify(line));
+  listener?.(line);
 }
 
 /** An error's name only (never its message, which may quote upstream data). */
