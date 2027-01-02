@@ -19,6 +19,10 @@ This repository is a modified version of **Nimbra push**, the push relay of the 
 
 **Not deployed.** Nothing runs at `push-mail.hitechcloud.vn` yet (no DNS record). Running it needs: an APNs key (Apple Developer account: Team ID, Key ID, the .p8 key, bundle id `vn.hitechcloud.mail`), a Google Cloud project with a Pub/Sub topic and an invoker service account (Gmail watch), the OAuth client ids the apps sign in with (`GOOGLE_CLIENT_IDS`), optionally Firebase (FCM) for Android, Redis, and `ADDRESS_HMAC_KEY`. See README.md › Deploy and selfhost/.
 
+## 2027-01-02: merged upstream
+
+1. Merged nimbra-mail/push up to commit `47b82d2` (2026-12-30): a newer version of the action that checks pull request titles. The relay itself has no change.
+
 ## Keeping up with upstream
 
 ```sh
