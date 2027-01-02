@@ -248,7 +248,11 @@ write_units() { # write_units RELEASE
   if booted; then systemctl daemon-reload; fi
 }
 
-render() { sed "s/push\.example\.com/$DOMAIN/g; s/127\.0\.0\.1:8080/127.0.0.1:$(setting PORT)/" "$1"; }
+render() { # render FILE: with the domain and the port; without the IPv6 line where the kernel has no IPv6
+  local six=()
+  [ -e /proc/net/if_inet6 ] || six=(-e '/listen \[::\]:80;/d')
+  sed -e "s/push\.example\.com/$DOMAIN/g" -e "s/127\.0\.0\.1:8080/127.0.0.1:$(setting PORT)/" "${six[@]}" "$1"
+}
 
 set_up_proxy() { # set_up_proxy RELEASE
   local file
@@ -302,8 +306,7 @@ answers() { # answers PATH: the HTTP status, 000 when nothing answers
 }
 
 wait_ready() {
-  local i
-  for i in $(seq 1 20); do
+  for _ in $(seq 1 20); do
     if [ "$(answers /readyz)" = 204 ]; then return 0; fi
     sleep 1
   done
@@ -321,8 +324,18 @@ restart_relay() {
   systemctl restart "$NAME.service" && wait_ready
 }
 
+prune_releases() { # keeps the current release and the one before it
+  local older
+  for older in "$PREFIX"/releases/*; do
+    case "$(basename "$older")" in
+      "$(link_version current)" | "$(link_version previous)") ;;
+      *) remove_tree "$older" ;;
+    esac
+  done
+}
+
 do_install() {
-  local from version before older
+  local from version before earlier
   from=$(readlink -f "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/..")
   [ -f "$from/dist/selfhost/server.js" ] && [ -d "$from/node_modules" ] \
     || die "this folder is not a built release. Download hitechcloud-mail-push-<version>.tar.gz, or run scripts/package.sh"
@@ -338,16 +351,10 @@ do_install() {
   write_settings "$from"
 
   before=$(link_version current)
+  earlier=$(link_version previous)
   copy_release "$from" "$version"
   point current "releases/$version"
   if [ -n "$before" ] && [ "$before" != "$version" ]; then point previous "releases/$before"; fi
-  # Keep this release and the one before it.
-  for older in "$PREFIX"/releases/*; do
-    case "$(basename "$older")" in
-      "$version" | "$(link_version previous)") ;;
-      *) remove_tree "$older" ;;
-    esac
-  done
   ln -sfn "$PREFIX/current/selfhost/install.sh" "$CTL"
   write_units "$PREFIX/current"
   say "Release $version is in $PREFIX/current"
@@ -365,12 +372,16 @@ do_install() {
   fi
   start_store
   if restart_relay; then
+    prune_releases
     say "The relay $version is running and ready on 127.0.0.1:$(setting PORT)"
     return 0
   fi
   if [ -n "$before" ] && [ "$before" != "$version" ]; then
     warn "release $version did not become ready; going back to $before"
     switch_to "$before"
+    # Forget the broken release, so that a later rollback cannot pick it.
+    if [ -n "$earlier" ] && [ "$earlier" != "$version" ]; then point previous "releases/$earlier"; else rm -f /opt/hitechcloud-mail-push/previous; fi
+    remove_tree "$PREFIX/releases/$version"
     exit 1
   fi
   die "the relay did not become ready; see: journalctl -u $NAME -n 50"
