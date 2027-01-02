@@ -1,24 +1,58 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# A sample systemd unit for the relay without Docker (Node 24). In /opt/hitechcloud-mail-push run
-# `pnpm install`, `pnpm build`, then `pnpm prune --prod`. The environment file holds the variables
-# in .env.example; keep it 0600.
+# HiTechCloud Mail push relay, without Docker. selfhost/install.sh puts it in /etc/systemd/system.
+# Settings are in /etc/hitechcloud-mail-push/relay.env (selfhost/relay.env.example). To change this
+# unit, use `systemctl edit hitechcloud-mail-push`: an upgrade writes this file again.
 [Unit]
 Description=HiTechCloud Mail push relay
-After=network-online.target
-Wants=network-online.target
+Documentation=https://github.com/hitechcloudvn/hitechcloud-mail-push
+After=network-online.target hitechcloud-mail-push-redis.service
+Wants=network-online.target hitechcloud-mail-push-redis.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
 
 [Service]
 Type=simple
 User=hitechcloud-mail-push
-WorkingDirectory=/opt/hitechcloud-mail-push
-EnvironmentFile=/etc/hitechcloud-mail-push.env
-Environment=NODE_ENV=production HOST=127.0.0.1 PORT=8080
-ExecStart=/usr/bin/node dist/selfhost/server.js
+Group=hitechcloud-mail-push
+WorkingDirectory=/opt/hitechcloud-mail-push/current
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/hitechcloud-mail-push/relay.env
+# Says in the journal which variable is missing or wrong, by name only.
+ExecStartPre=/opt/hitechcloud-mail-push/bin/node dist/selfhost/check.js --offline
+ExecStart=/opt/hitechcloud-mail-push/bin/node dist/selfhost/server.js
 Restart=on-failure
+RestartSec=5
+# The relay finishes the pushes it holds (at most 12 seconds) before it stops.
+TimeoutStopSec=20
+
+# It listens on local ports above 1024, connects out, and writes no file.
+UMask=0077
 NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# MemoryDenyWriteExecute stays off: Node's JIT compiler needs it.
+MemoryMax=512M
+TasksMax=128
 
 [Install]
 WantedBy=multi-user.target

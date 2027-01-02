@@ -1,6 +1,7 @@
 name: Release
 
-# A tag like v0.1.0-hitechcloud.1 publishes a GitHub Release with the built self-hosted server.
+# A tag like v1.1.0 publishes a GitHub Release with the built self-hosted server, ready to install on
+# a plain Linux server. A tag with a suffix (v1.2.0-rc.1) is published as a pre-release.
 on:
   push:
     tags: ['v*']
@@ -21,21 +22,29 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      - name: The tag matches package.json
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          case "${GITHUB_REF_NAME#v}" in
+            "$version" | "$version"-*) ;;
+            *) echo "tag $GITHUB_REF_NAME is not version $version"; exit 1 ;;
+          esac
       - name: Package
         run: |
-          name="hitechcloud-mail-push-${GITHUB_REF_NAME#v}"
-          mkdir -p "out/$name"
-          cp -R dist package.json pnpm-lock.yaml pnpm-workspace.yaml .env.example LICENSE NOTICE CHANGES-HITECHCLOUD.md README.md selfhost "out/$name/"
-          tar -C out -czf "$name.tar.gz" "$name"
-          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+          scripts/package.sh "${GITHUB_REF_NAME#v}"
+          cp selfhost/install.sh selfhost/relay.env.example out/
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # hitechcloud:keep (the notes name the upstream project on purpose)
-          gh release create "$GITHUB_REF_NAME" hitechcloud-mail-push-*.tar.gz* \
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags=(--prerelease) ;; esac
+          cd out
+          gh release create "$GITHUB_REF_NAME" hitechcloud-mail-push-*.tar.gz hitechcloud-mail-push-*.tar.gz.sha256 \
+            install.sh relay.env.example \
+            --repo "$GITHUB_REPOSITORY" \
             --title "HiTechCloud Mail push $GITHUB_REF_NAME" \
-            --notes "Push relay for HiTechCloud Mail, a modified version of nimbra-mail/push (AGPL-3.0-or-later). Built server for self-hosting (Node 24): \`pnpm install --prod && node dist/selfhost/server.js\`; see README.md and CHANGES-HITECHCLOUD.md. Not deployed yet." \
-            --prerelease
+            --notes "Push relay for HiTechCloud Mail, a modified version of nimbra-mail/push (AGPL-3.0-or-later). To install on a Linux server: check the .sha256, unpack the .tar.gz and run \`sudo ./selfhost/install.sh --domain push.example.com --with-node\`. The guide is docs/vi/TRIEN-KHAI.md in the package. install.sh and relay.env.example are attached to be read first; the script runs from inside the package. HiTechCloud does not run a public relay yet." \
+            "${flags[@]}"
           # /hitechcloud:keep

@@ -1,0 +1,12 @@
+# HiTechCloud Mail push behind Caddy, which gets and renews the HTTPS certificate itself.
+# Put your domain in place of push.example.com.
+push.example.com {
+	request_body {
+		max_size 128KB
+	}
+	reverse_proxy 127.0.0.1:8080 {
+		# Overwritten, not passed on: the registration limit counts by this address.
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+	}
+}
