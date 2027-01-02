@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The relay with a local Redis behind an Upstash-compatible REST proxy (serverless-redis-http).
-# Fill .env from .env.example first; KV_REST_API_URL and KV_REST_API_TOKEN are set here.
+# The relay with its own Redis. Fill .env from .env.example first and leave the KV_* lines out of it:
+# the store is set here.
 #   docker compose -f selfhost/docker-compose.yml up -d
 services:
   relay:
@@ -9,23 +9,15 @@ services:
       dockerfile: selfhost/Dockerfile
     env_file: ../.env
     environment:
-      KV_REST_API_URL: http://redis-http:80
-      KV_REST_API_TOKEN: ${SRH_TOKEN:?set SRH_TOKEN to a long random value}
+      REDIS_URL: redis://redis:6379
     ports:
       - "127.0.0.1:8080:8080"
-    depends_on: [redis-http]
-    restart: unless-stopped
-  redis-http:
-    image: hiett/serverless-redis-http:latest
-    environment:
-      SRH_MODE: env
-      SRH_TOKEN: ${SRH_TOKEN}
-      SRH_CONNECTION_STRING: redis://redis:6379
     depends_on: [redis]
     restart: unless-stopped
   redis:
+    # No published port: only the relay reaches it.
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--save", "60", "1", "--maxmemory-policy", "noeviction"]
     volumes:
       - redis-data:/data
     restart: unless-stopped

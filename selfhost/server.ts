@@ -1,102 +1,72 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// HiTechCloud Mail push, self-hosted: the same routes as on Vercel (vercel.json), served by
-// Node's own HTTP server. Added by HiTechCloud (see CHANGES-HITECHCLOUD.md).
+// HiTechCloud Mail push, self-hosted, on Node's own HTTP server. Added by HiTechCloud (see
+// CHANGES-HITECHCLOUD.md).
 //
-//   node dist/selfhost/server.js        # PORT (default 8080) and HOST (default 127.0.0.1)
+//   node dist/selfhost/server.js
 //
-// Put it behind a TLS reverse proxy at PUBLIC_BASE_URL. The configuration is the same
-// environment as on Vercel (.env.example); KV_REST_API_URL may point at a self-hosted
-// Upstash-compatible REST proxy for Redis (selfhost/docker-compose.yml).
+//   HOST, PORT                  the relay, 127.0.0.1:8080 unless set
+//   METRICS_PORT                Prometheus metrics; off unless set
+//   METRICS_HOST                127.0.0.1 unless set: keep it off the internet
+//
+// Put it behind a TLS reverse proxy at PUBLIC_BASE_URL. The rest of the configuration is the
+// same environment as on Vercel (.env.example), with REDIS_URL for a plain Redis or Valkey.
 
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import * as accounts from '../api/accounts.js';
-import * as devices from '../api/devices.js';
-import * as gmail from '../api/gmail.js';
-import * as graphLifecycle from '../api/graph-lifecycle.js';
-import * as graph from '../api/graph.js';
+import { readFileSync } from 'node:fs';
+import type { Server } from 'node:http';
+import { onLog } from '../src/log.js';
+import { Metrics } from '../src/metrics.js';
+import { drain, ready } from '../src/production.js';
+import { held, metricsServer, relayServer } from './app.js';
 
-type Route = (request: Request) => Promise<Response>;
-type Methods = Partial<Record<'POST' | 'DELETE', Route>>;
+/** Pushes held back to the end of a burst go out within 8 seconds: wait for them, and a little more. */
+const DRAIN_MS = 12_000;
 
-/** The rewrites in vercel.json. */
-const ROUTES: Record<string, Methods> = {
-  '/v1/devices': devices,
-  '/v1/accounts': accounts,
-  '/v1/gmail': gmail,
-  '/v1/graph/lifecycle': graphLifecycle,
-  '/v1/graph': graph,
-};
-
-/** The headers vercel.json adds to every response. */
-const HEADERS: Record<string, string> = {
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-  'X-Frame-Options': 'DENY',
-};
-
-/** Request bodies above this are refused, as a platform limit would. */
-const MAX_BODY = 1024 * 1024;
-
-async function body(req: IncomingMessage): Promise<Buffer | undefined> {
-  if (req.method === 'GET' || req.method === 'HEAD') return undefined;
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const buf = chunk as Buffer;
-    size += buf.length;
-    if (size > MAX_BODY) throw new Error('body too large');
-    chunks.push(buf);
-  }
-  return Buffer.concat(chunks);
-}
-
-async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const base = process.env.PUBLIC_BASE_URL ?? 'http://localhost';
-  const url = new URL(req.url ?? '/', base);
-  for (const [key, value] of Object.entries(HEADERS)) res.setHeader(key, value);
-  if (url.pathname === '/healthz') {
-    res.writeHead(204).end();
-    return;
-  }
-  const methods = ROUTES[url.pathname];
-  if (!methods) {
-    res.writeHead(404).end();
-    return;
-  }
-  const route = methods[req.method as 'POST' | 'DELETE'];
-  if (!route) {
-    res.writeHead(405, { Allow: Object.keys(methods).join(', ') }).end();
-    return;
-  }
-  let payload: Buffer | undefined;
+function version(): string {
   try {
-    payload = await body(req);
+    const { version: value } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version?: unknown };
+    return typeof value === 'string' && /^[\w.+-]{1,40}$/.test(value) ? value : 'unknown';
   } catch {
-    res.writeHead(413).end();
-    return;
+    return 'unknown';
   }
-  const headers = new Headers();
-  for (const [key, value] of Object.entries(req.headers)) {
-    if (Array.isArray(value)) for (const v of value) headers.append(key, v);
-    else if (value !== undefined) headers.set(key, value);
-  }
-  const init: RequestInit = { method: req.method ?? 'POST', headers };
-  if (payload !== undefined) init.body = new Uint8Array(payload);
-  const response = await route(new Request(url, init));
-  response.headers.forEach((value, key) => res.setHeader(key, value));
-  res.writeHead(response.status);
-  res.end(Buffer.from(await response.arrayBuffer()));
 }
 
-const port = Number(process.env.PORT ?? 8080);
-const host = process.env.HOST ?? '127.0.0.1';
-createServer((req, res) => {
-  handle(req, res).catch(() => {
-    if (!res.headersSent) res.writeHead(500);
-    res.end();
+function listen(server: Server, port: number, host: string, event: string): void {
+  server.on('error', (error: NodeJS.ErrnoException) => {
+    console.error(JSON.stringify({ event, outcome: 'error', code: error.code, host, port }));
+    process.exit(1);
   });
-}).listen(port, host, () => {
-  console.log(JSON.stringify({ event: 'listening', host, port }));
-});
+  server.listen(port, host, () => {
+    console.log(JSON.stringify({ event, host, port }));
+  });
+}
+
+const servers: Server[] = [];
+const check = held(ready);
+
+const relay = relayServer(check);
+servers.push(relay);
+listen(relay, Number(process.env.PORT || 8080), process.env.HOST || '127.0.0.1', 'listening');
+
+if (process.env.METRICS_PORT) {
+  const metrics = new Metrics(version());
+  onLog((line) => metrics.record(line));
+  const server = metricsServer(metrics, check);
+  servers.push(server);
+  listen(server, Number(process.env.METRICS_PORT), process.env.METRICS_HOST || '127.0.0.1', 'metrics_listening');
+}
+
+let stopping = false;
+async function stop(): Promise<void> {
+  if (stopping) return;
+  stopping = true;
+  for (const server of servers) {
+    server.close();
+    server.closeIdleConnections();
+  }
+  await drain(DRAIN_MS);
+  console.log(JSON.stringify({ event: 'stopped' }));
+  process.exit(0);
+}
+process.on('SIGTERM', () => void stop());
+process.on('SIGINT', () => void stop());
